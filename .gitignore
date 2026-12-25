@@ -1,0 +1,19 @@
+# Local tools (Java, GitHub CLI, Gradle cache)
+.tools/
+
+# Build output and the test game folder
+.gradle/
+build/
+run/
+bin/
+out/
+*.class
+
+# Editors and macOS
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store

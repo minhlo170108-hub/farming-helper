@@ -1,0 +1,75 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = 'io.github.farminghelper'
+
+base {
+	archivesName = 'farming-helper'
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'farminghelper-test'
+		enableGameTests = false
+		enableClientGameTests = true
+	}
+}
+
+loom {
+	runs {
+		// The game test has two parts that do not need each other, so they can run at the same time.
+		['practice', 'garden'].each { part ->
+			register("${part}Test") {
+				inherit clientGameTest
+				property 'farminghelper.part', part
+				runDir "build/run/${part}Test"
+			}
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+	def props = [version: project.version, mod_name: project.mod_name]
+	inputs.properties props
+
+	filesMatching('fabric.mod.json') {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+test {
+	useJUnitPlatform()
+	// The two test classes run at the same time.
+	maxParallelForks = 2
+	testLogging {
+		events 'failed', 'skipped'
+		exceptionFormat = 'full'
+	}
+}
+
+jar {
+	from('LICENSE')
+}
